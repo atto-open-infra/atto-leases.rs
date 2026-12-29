@@ -1,6 +1,8 @@
 # atto-leases.rs
 
-Lease acquisition, renewal, expiration and release. Public reusable component of [Atto Open Infra](https://github.com/atto-open-infra). Initial design; capabilities below are planned, not verified.
+Lease acquisition, renewal, expiration and release. Public reusable component of [Atto Open Infra](https://github.com/atto-open-infra). The Rust crate implements a single-resource in-memory lease. Run `cargo test` for expiry, cancellation, scope and overflow cases. Remaining capabilities below are goals.
+
+Allocate exactly one Lease per resource and authority incarnation. Authenticate the owner incarnation externally. Never reuse an authority ID after restart. Serialize validation with the protected mutation. Dropping a guard leaves the lease until expiry. No remote authority, persistence or cross-process clock is provided.
 
 ## Architecture and API
 
@@ -42,3 +44,14 @@ Build commands will be documented once code exists. Follow organization governan
 - Pin and review dependencies, use least-privilege CI, prohibit secret leakage and require reproducible negative tests.
 - Enforce the Python blacklist in CI, including tracked source and build dependencies; documentation alone is not enforcement.
 - Record AI model/flavor in commits and PR metadata. Require reviewed changes and explicit evidence before release.
+
+## Scheduler-driven queue
+
+One host queue per authority/resource pair supports up to 4096 waiters.
+Keep tickets in the task cancellation scope. Drive ready on changes and timers,
+then claim with the original ticket on resume. The numeric wake ID is only
+a hint within one queue. Dropped tickets are pruned on the next queue
+operation. The acquire deadline is exclusive. A successful claim starts the
+TTL and requires release, retirement or expiry. Retire an incarnation only
+after closing scheduler admission. Continued renewal can delay queued work.
+This in-memory component does not provide network fencing or durable time.
