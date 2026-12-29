@@ -44,3 +44,14 @@ Build commands will be documented once code exists. Follow organization governan
 - Pin and review dependencies, use least-privilege CI, prohibit secret leakage and require reproducible negative tests.
 - Enforce the Python blacklist in CI, including tracked source and build dependencies; documentation alone is not enforcement.
 - Record AI model/flavor in commits and PR metadata. Require reviewed changes and explicit evidence before release.
+
+## Scheduler-driven queue
+
+One host queue per authority/resource pair supports up to 4096 waiters.
+Keep tickets in the task cancellation scope. Drive ready on changes and timers,
+then claim with the original ticket on resume. The numeric wake ID is only
+a hint within one queue. Dropped tickets are pruned on the next queue
+operation. The acquire deadline is exclusive. A successful claim starts the
+TTL and requires release, retirement or expiry. Retire an incarnation only
+after closing scheduler admission. Continued renewal can delay queued work.
+This in-memory component does not provide network fencing or durable time.

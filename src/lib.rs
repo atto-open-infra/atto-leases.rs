@@ -162,3 +162,4 @@ mod tests {
         assert_eq!(a.acquire(id(1), 7, 1, false), Err(Error::Exhausted));
     }
 }
+pub mod queue;
