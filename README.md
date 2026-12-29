@@ -1,6 +1,8 @@
 # atto-leases.rs
 
-Lease acquisition, renewal, expiration and release. Public reusable component of [Atto Open Infra](https://github.com/atto-open-infra). Initial design; capabilities below are planned, not verified.
+Lease acquisition, renewal, expiration and release. Public reusable component of [Atto Open Infra](https://github.com/atto-open-infra). The Rust crate implements a single-resource in-memory lease. Run `cargo test` for expiry, cancellation, scope and overflow cases. Remaining capabilities below are goals.
+
+Allocate exactly one Lease per resource and authority incarnation. Authenticate the owner incarnation externally. Never reuse an authority ID after restart. Serialize validation with the protected mutation. Dropping a guard leaves the lease until expiry. No remote authority, persistence or cross-process clock is provided.
 
 ## Architecture and API
 
